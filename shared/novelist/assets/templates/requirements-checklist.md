@@ -3,7 +3,7 @@
 This is reviewer-owned. The agent implementing the novel MUST NOT mark items as
 complete on the reviewer's behalf.
 
-- [ ] Genre, audience, target length, tone, viewpoint, and tense are explicit. Target length defaults to long-form (about 58 chapters in five parts, roughly 4,000-4,700 Chinese characters per chapter, around 260,000 total) unless explicitly chosen otherwise.
+- [ ] Genre, audience, novel format (long 長篇 / short 短篇, chosen at creation), target length, tone, viewpoint, and tense are explicit and match the recorded `novel_format`.
 - [ ] Premise, protagonist desire, obstacle, and stakes are unambiguous.
 - [ ] Ending preference and content boundaries are explicit.
 - [ ] No `[NEEDS CLARIFICATION]`, placeholder, or unresolved decision remains.

@@ -7,7 +7,7 @@
 - Chapter goal:
 - Opposition:
 - Emotional movement:
-- Target length: roughly 4,000-4,700 Chinese characters (long-form default, unless spec chooses otherwise)
+- Target length: per chosen format (long: roughly 4,000-4,700 Chinese characters; short: roughly 1,000-2,000)
 
 ## Required Beats
 

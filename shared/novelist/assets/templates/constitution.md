@@ -26,14 +26,16 @@ major turns MUST return to planning instead of being introduced speculatively.
 Every draft MUST pass structural, retrieval, continuity, and consistency gates.
 Only user-accepted chapters may update canonical progress.
 
-## VI. Long-Form Scale
+## VI. Chosen Novel Format
 
-Novels MUST be planned and drafted at long-form scale unless the approved
-specification explicitly chooses another length: about 58 chapters in five
-parts, roughly 4,000-4,700 Chinese characters per chapter, around 260,000
-characters total. Short chapters of a few hundred characters MUST NOT be
-delivered as finished chapters; expand scenes and beats with substance,
-not padding.
+The novel format MUST be specified at creation and recorded as
+`novel_format`: `long` (長篇小說, about 58 chapters in five parts, roughly
+4,000-4,700 Chinese characters per chapter, around 260,000 total) or
+`short` (短篇小說, about 10-25 chapters, roughly 1,000-2,000 per chapter,
+around 15,000-50,000 total). This project is: {{FORMAT}} — {{TARGET_LENGTH}}.
+Planning, chapter tasks, drafting, and review MUST match the chosen format.
+Chapters of only a few hundred characters MUST NOT be delivered as finished
+chapters; expand scenes and beats with substance, not padding.
 
 ## Governance
 

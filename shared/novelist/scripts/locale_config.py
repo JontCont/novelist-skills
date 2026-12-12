@@ -40,9 +40,36 @@ def normalize_locale(value: str) -> str:
     return locale
 
 
-def default_config(locale: str) -> dict:
+NOVEL_FORMATS = {
+    "long": {
+        "label": "長篇小說 (long-form novel)",
+        "chapters": "about 58 chapters in five parts",
+        "chapter_length": "roughly 4,000-4,700 Chinese characters per chapter",
+        "total_length": "around 260,000 Chinese characters total",
+    },
+    "short": {
+        "label": "短篇小說 (short-form novel)",
+        "chapters": "about 10-25 chapters",
+        "chapter_length": "roughly 1,000-2,000 Chinese characters per chapter",
+        "total_length": "around 15,000-50,000 Chinese characters total",
+    },
+}
+
+
+def normalize_format(value: str) -> str:
+    if not isinstance(value, str) or value.strip().lower() not in NOVEL_FORMATS:
+        raise ValueError(f"unsupported novel format: {value}; choose long or short")
+    return value.strip().lower()
+
+
+def format_description(novel_format: str) -> str:
+    spec = NOVEL_FORMATS[normalize_format(novel_format)]
+    return f"{spec['label']}: {spec['chapters']}, {spec['chapter_length']}, {spec['total_length']}"
+
+
+def default_config(locale: str, novel_format: str | None = None) -> dict:
     normalized = normalize_locale(locale)
-    return {
+    config = {
         "schema_version": 1,
         "skill_context": SKILL_CONTEXT.copy(),
         "content_locale": normalized,
@@ -53,6 +80,9 @@ def default_config(locale: str) -> dict:
             "term_aliases": {},
         },
     }
+    if novel_format is not None:
+        config["novel_format"] = normalize_format(novel_format)
+    return config
 
 
 def load_config(project: Path) -> dict:
@@ -70,7 +100,7 @@ def load_config(project: Path) -> dict:
     retrieval = config.get("retrieval", {})
     if not isinstance(retrieval, dict):
         raise ValueError("retrieval must be an object")
-    merged = default_config(locale)
+    merged = default_config(locale, config.get("novel_format"))
     merged["retrieval"].update(retrieval)
     merged["content_locale"] = locale
     validate_retrieval(merged["retrieval"])

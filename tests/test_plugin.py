@@ -66,7 +66,7 @@ class PluginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             initialized = self.run_script(
-                "init_novel.py", "jade-city", "--title", "玉城", "--root", str(root)
+                "init_novel.py", "jade-city", "--title", "玉城", "--format", "long", "--root", str(root)
             )
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
             project = root / "novels/jade-city"
@@ -98,7 +98,7 @@ class PluginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             initialized = self.run_script(
-                "init_novel.py", "jade-city", "--title", "玉城", "--root", str(root)
+                "init_novel.py", "jade-city", "--title", "玉城", "--format", "long", "--root", str(root)
             )
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
             project = root / "novels/jade-city"
@@ -178,7 +178,7 @@ class PluginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             initialized = self.run_script(
-                "init_novel.py", "glass-moon", "--title", "硝子の月", "--locale", "ja", "--root", str(root)
+                "init_novel.py", "glass-moon", "--title", "硝子の月", "--format", "short", "--locale", "ja", "--root", str(root)
             )
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
             project = root / "novels/glass-moon"
@@ -214,7 +214,7 @@ class PluginTests(unittest.TestCase):
             self.assertIn("skill_context marker is missing or incompatible", context_check.stderr)
 
             invalid = self.run_script(
-                "init_novel.py", "bad-locale", "--title", "Bad", "--locale", "xx", "--root", str(root)
+                "init_novel.py", "bad-locale", "--title", "Bad", "--format", "long", "--locale", "xx", "--root", str(root)
             )
             self.assertEqual(invalid.returncode, 2)
             self.assertIn("unsupported locale", invalid.stderr)
@@ -223,7 +223,7 @@ class PluginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             initialized = self.run_script(
-                "init_novel.py", "jade-city", "--title", "玉城", "--root", str(root)
+                "init_novel.py", "jade-city", "--title", "玉城", "--format", "long", "--root", str(root)
             )
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
             project = root / "novels/jade-city"

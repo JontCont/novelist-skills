@@ -5,7 +5,8 @@
 - Genre: {{GENRE}}
 - Language: {{LANGUAGE}}
 - Orthography: {{ORTHOGRAPHY}}
-- Target length: {{TARGET_LENGTH}} (default long-form: about 58 chapters in five parts, roughly 4,000-4,700 Chinese characters per chapter, around 260,000 characters total, unless explicitly chosen otherwise)
+- Novel format: {{FORMAT}} (chosen at creation: long = 長篇小說, short = 短篇小說)
+- Target length: {{TARGET_LENGTH}}
 - Audience: {{AUDIENCE}}
 - Tone: {{TONE}}
 - Point of view and tense: {{POV}}
