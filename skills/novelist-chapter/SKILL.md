@@ -17,7 +17,10 @@ Skill or shared reference unless a failed CLI check names one as necessary.
 2. Create `chapters/tasks/<NN>.md` from the chapter-task template. Include
    viewpoint, time and location, outline reference, goal, opposition, emotional
    movement, dependency-ordered beats, continuity constraints, setup IDs, exit
-   state, and a focused retrieval query.
+   state, and a focused retrieval query. Include the chapter target length
+   from the approved spec (default long-form: roughly 4,000-4,700 Chinese
+   characters) and plan enough scenes and beats to fill it with substance,
+   not padding.
 3. Obtain explicit user approval and record the task approval with
    [sdd.py](../../shared/novelist/scripts/sdd.py).
 4. Run the read-only `sdd.py analyze` command. If it fails, repair the owning

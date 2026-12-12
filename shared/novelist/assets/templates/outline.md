@@ -9,6 +9,10 @@
 
 ## Story Shape
 
+Long-form structure by default: five parts, about 58 chapters, each planned
+for roughly 4,000-4,700 Chinese characters (about 260,000 total), unless the
+approved specification chooses another length.
+
 
 
 ## Chapters

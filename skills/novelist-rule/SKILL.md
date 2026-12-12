@@ -19,6 +19,11 @@ Skill or shared reference unless a failed CLI check names one as necessary.
 2. Read `.novelist/config.json`, then interview for genre, target length,
    audience, language variety and orthography, tone, viewpoint and tense,
    premise, protagonist, desire, obstacle, stakes, boundaries, and ending.
+   Default target length is long-form novel scale (like Stephen King's
+   《鬼店》 / The Shining): about 58 chapters in five parts, roughly
+   4,000-4,700 Chinese characters per chapter, around 260,000 characters
+   total. Use this default unless the user explicitly chooses another
+   length; never default to short chapters of a few hundred characters.
 3. Write decisions to `spec.md`. Use `[NEEDS CLARIFICATION: question]` for any
    choice that has no safe default, then resolve every marker with the user.
 4. Present `checklists/requirements.md` to the user. The user is the reviewer;

@@ -26,6 +26,15 @@ major turns MUST return to planning instead of being introduced speculatively.
 Every draft MUST pass structural, retrieval, continuity, and consistency gates.
 Only user-accepted chapters may update canonical progress.
 
+## VI. Long-Form Scale
+
+Novels MUST be planned and drafted at long-form scale unless the approved
+specification explicitly chooses another length: about 58 chapters in five
+parts, roughly 4,000-4,700 Chinese characters per chapter, around 260,000
+characters total. Short chapters of a few hundred characters MUST NOT be
+delivered as finished chapters; expand scenes and beats with substance,
+not padding.
+
 ## Governance
 
 This constitution supersedes ad-hoc instructions. Amendments require explicit

@@ -16,7 +16,10 @@ Skill or shared reference unless a failed CLI check names one as necessary.
 1. Re-run the SDD gate, structural validation, and character continuity check.
 2. Compare prose against the approved task and retrieved evidence. Check
    character state and knowledge, world rules, timeline, setups, viewpoint,
-   tense, required beats, exit state, and newly introduced facts.
+   tense, required beats, exit state, and newly introduced facts. Verify
+   chapter length against the approved spec (default long-form: roughly
+   4,000-4,700 Chinese characters); a chapter far under target is a gap
+   to report and expand, not to accept.
 3. Report gaps without silently changing upstream intent. Fix rejected prose in
    the draft; fix specification defects in their owning artifacts, then repeat
    invalidated approvals, analysis, retrieval, and drafting gates.
