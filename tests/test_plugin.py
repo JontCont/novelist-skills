@@ -19,6 +19,7 @@ COMMANDS = (
     "novelist-chapter",
     "novelist-write",
     "novelist-review",
+    "novelist-polish",
 )
 
 
@@ -360,6 +361,29 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(stale.returncode, 2)
             self.assertIn("analysis prerequisite is missing approval or stale: canon/world.md", stale.stderr)
             self.assertIn("RAG receipt knowledge corpus is stale", stale.stderr)
+
+    def test_prose_lint_reports_habits_and_protects_screen_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            draft = root / "draft.md"
+            polished = root / "polished.md"
+            draft.write_text(
+                "# 第一章\n\n他沒有說話，也沒有回頭。房間裡沒有聲音。\n\n**明天記得帶傘。**\n", encoding="utf-8"
+            )
+            report = self.run_script("prose_lint.py", str(draft))
+            self.assertEqual(report.returncode, 0, report.stderr)
+            self.assertIn("沒有: 3 次", report.stdout)
+
+            polished.write_text(
+                "# 第一章\n\n他閉著嘴，背對門口。房間裡靜得聽得見水管。\n\n**明天記得帶傘。**\n", encoding="utf-8"
+            )
+            kept = self.run_script("prose_lint.py", str(polished), "--against", str(draft))
+            self.assertEqual(kept.returncode, 0, kept.stdout + kept.stderr)
+
+            polished.write_text(polished.read_text(encoding="utf-8").replace("帶傘", "帶錢"), encoding="utf-8")
+            changed = self.run_script("prose_lint.py", str(polished), "--against", str(draft))
+            self.assertEqual(changed.returncode, 1)
+            self.assertIn("粗體畫面文字遺失或被改", changed.stdout)
 
 
 if __name__ == "__main__":
