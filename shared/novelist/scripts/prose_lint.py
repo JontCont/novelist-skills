@@ -20,6 +20,7 @@ SHORT_PARAGRAPH = 12
 SHORT_RATIO = 0.35
 CHAPTER_NUMBER = re.compile(r"第[一二三四五六七八九十百\d]+章")
 RUSHED_RATIO = 0.6
+PADDING_RATIO = 0.03
 
 
 def count_hanzi(text: str) -> int:
@@ -34,6 +35,19 @@ def paragraphs(text: str) -> list[str]:
 def density(text: str, pattern: str) -> tuple[int, float]:
     hits = len(re.findall(pattern, text))
     return hits, hits / max(count_hanzi(text), 1) * 1000
+
+
+def repeated_share(text: str, size: int = 6) -> tuple[float, list[str]]:
+    """Share of six-character runs that repeat, and the most repeated ones."""
+    runs = Counter(
+        part[start : start + size]
+        for part in re.findall(r"[\u3400-\u9fff]+", text)
+        for start in range(len(part) - size + 1)
+    )
+    total = sum(runs.values())
+    if total < 500:
+        return 0.0, []
+    return 1 - len(runs) / total, [run for run, hits in runs.most_common(3) if hits > 2]
 
 
 def lint(text: str) -> list[str]:
@@ -51,6 +65,9 @@ def lint(text: str) -> list[str]:
     for opening, hits in openings.most_common(3):
         if hits >= 4 and hits / len(blocks) > 0.1:
             findings.append(f"段落常以「{opening}」開頭: {hits} 段")
+    share, examples = repeated_share(text)
+    if share > PADDING_RATIO:
+        findings.append(f"重複字句占 {share:.1%}，可能在灌水；例如：{'、'.join(examples)}")
     leaks = [
         str(n)
         for n, line in enumerate(text.splitlines(), 1)

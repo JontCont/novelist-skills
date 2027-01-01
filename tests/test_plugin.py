@@ -20,6 +20,7 @@ COMMANDS = (
     "novelist-write",
     "novelist-review",
     "novelist-polish",
+    "novelist-audit",
 )
 
 
@@ -395,6 +396,50 @@ class PluginTests(unittest.TestCase):
             self.assertIn("05.md 只有", paced.stdout)
             self.assertNotIn("04.md 只有", paced.stdout)
             self.assertIn("正文提到章節編號（出戲）: 行 3", paced.stdout)
+
+    def test_facts_reject_invented_quotes_and_ci_blocks_unplanned_chapters(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            project = root / "novels/ring"
+            for folder in ("canon", "chapters/drafts", "chapters/tasks"):
+                (project / folder).mkdir(parents=True)
+            (project / "chapters/drafts/01.md").write_text("# 第一章\n\n戒指是她親手打的。", encoding="utf-8")
+            (project / "chapters/drafts/02.md").write_text("# 第二章\n\n戒指是市集買的。", encoding="utf-8")
+            fact = {
+                "id": "ring",
+                "subject": "戒指",
+                "value": "她親手打的",
+                "evidence": [{"chapter": "01", "quote": "戒指是她親手打的"}],
+                "wrong": ["市集買的"],
+            }
+            facts_path = project / "canon/facts.json"
+
+            def save() -> None:
+                facts_path.write_text(json.dumps({"facts": [fact]}, ensure_ascii=False), encoding="utf-8")
+
+            save()
+            conflict = self.run_script("facts.py", str(project))
+            self.assertEqual(conflict.returncode, 1, conflict.stderr)
+            self.assertIn("02.md:3 ring: 「市集買的」和設定不符", conflict.stdout)
+            self.assertNotIn("01.md", conflict.stdout)
+
+            second = "novels/ring/chapters/drafts/02.md"
+            blocked = self.run_script("check_changes.py", "--root", str(root), "--added", second, second)
+            self.assertEqual(blocked.returncode, 1, blocked.stderr)
+            self.assertIn("新章節沒有章節任務", blocked.stdout)
+            self.assertIn("和設定不符", blocked.stdout)
+            first = self.run_script("check_changes.py", "--root", str(root), "novels/ring/chapters/drafts/01.md")
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+
+            fact["allow_chapters"] = ["02"]
+            save()
+            self.assertEqual(self.run_script("facts.py", str(project)).returncode, 0)
+
+            fact["evidence"][0]["quote"] = "戒指是他挑的"
+            save()
+            invented = self.run_script("facts.py", str(project))
+            self.assertEqual(invented.returncode, 1)
+            self.assertIn("找不到引用的原文", invented.stdout)
 
 
 if __name__ == "__main__":

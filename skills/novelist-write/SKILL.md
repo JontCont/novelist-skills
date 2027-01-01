@@ -8,14 +8,16 @@ disable-model-invocation: true
 
 # Write Chapter
 
-Write or revise exactly one chapter. Do not approve or record it as accepted.
+Write or revise exactly one chapter, then stop; never batch chapters. Do not
+approve or record it as accepted.
 When `.novelist/config.json` contains the `novelist-sdd` `skill_context` v1
 marker, this file is the complete stage reminder: do not load another Novelist
 Skill or shared reference unless a failed CLI check names one as necessary.
 
 1. Run [sdd.py](../../shared/novelist/scripts/sdd.py) `gate` for the matching
    chapter task. Stop on any error; never bypass stale approval or RAG receipt.
-2. Read only the approved task and receipt sources needed for the scene.
+2. Read the approved task, receipt sources, and `canon/facts.json`. A new
+   named person, date, or origin goes into canon first, never straight to prose.
 3. Draft `chapters/drafts/<NN>.md`, implementing every required beat and exit
    state without introducing an unplanned major turn. Write at the scale of
    the format chosen at creation: `long` chapters are roughly 4,000-4,700
