@@ -18,7 +18,7 @@ GitHub Spec Kit 的規格驅動方法帶入長篇寫作：先定義規則與故�
 
 | 能力 | 帶來的效果 |
 | --- | --- |
-| 六個明確命令 | 每個創作階段都由使用者啟動，不猜測意圖、不跳步 |
+| 八個明確命令 | 每個創作階段都由使用者啟動，不猜測意圖、不跳步 |
 | 嚴格 SDD Gate | 規格、canon、章節任務與 RAG receipt 過期時禁止寫正文 |
 | 本機 RAG | 零外部依賴，優先檢索角色、進度與 canon，不上傳故事資料 |
 | 語系感知檢索 | 支援繁中、簡中、日文、英文及專案詞彙別名 |
@@ -39,6 +39,8 @@ GitHub Spec Kit 的規格驅動方法帶入長篇寫作：先定義規則與故�
 /novelist-skills:novelist-chapter
 /novelist-skills:novelist-write
 /novelist-skills:novelist-review
+/novelist-skills:novelist-polish   # 選用：潤稿
+/novelist-skills:novelist-audit    # 選用：全書校對
 ```
 
 建立小說時選擇內容語系：`zh-Hant`、`zh-Hans`、`ja` 或 `en`。之後每完成
@@ -95,7 +97,7 @@ flowchart TD
   AB --> A
 ```
 
-目前 `0.7.0` 已實作一般章節流程與單一 Hook dispatcher。圖中的外篇、插入章
+目前 `0.8.0` 已實作一般章節流程與單一 Hook dispatcher。圖中的外篇、插入章
 ID 與 `content_type` 分流是相容的擴充流程，尚未提供對應的 ID 產生器與驗證
 規則；在完成實作前，請勿將它們視為已可用命令。
 
@@ -107,6 +109,8 @@ ID 與 `content_type` 分流是相容的擴充流程，尚未提供對應的 ID 
 | `novelist-chapter` | 規格化單章、分析依賴並執行 RAG | chapter task、RAG receipt |
 | `novelist-write` | 通過 Gate 後撰寫單章 | chapter draft |
 | `novelist-review` | 審查、接受並更新故事狀態 | summary、canon、progress |
+| `novelist-polish` | 潤飾單章文字，不改劇情，原稿保留 | `chapters/polished/<NN>.md` |
+| `novelist-audit` | 全書校對矛盾，每條事實都附可驗證的原文 | `canon/facts.json` |
 
 每個命令都是獨立 Skill，且設定為 `disable-model-invocation: true`。Agent 不會
 因為一句「我想寫小說」就自行啟動或跨越流程，創作控制權留在使用者手上。
@@ -117,7 +121,7 @@ VS Code 會在每次明確呼叫 slash command 時載入該命令的 `SKILL.md`�
 目前沒有可依專案檔案取消這次注入、或保證跨聊天快取的 API。因此本插件採用
 可實際驗證的低 token 策略：
 
-- `disable-model-invocation: true` 防止六個 Skill 被模型自動載入。
+- `disable-model-invocation: true` 防止八個 Skill 被模型自動載入。
 - 初始化時寫入版本化 `skill_context` marker。
 - marker 相符時，命令只把自身當成階段提醒，不讀其他 `SKILL.md`，也不預讀
   `shared/novelist/references/`。
@@ -266,6 +270,15 @@ python shared/novelist/scripts/retrieve.py novels/my-story "主角第一次見�
 # 檢查角色連續性與專案完整性
 python shared/novelist/scripts/check_continuity.py novels/my-story novels/my-story/chapters/drafts/01.md
 python shared/novelist/scripts/validate_project.py novels/my-story
+
+# 檢查重複句型；加上 --against 可比對潤稿前後
+python shared/novelist/scripts/prose_lint.py novels/my-story/chapters/drafts/01.md
+
+# 找出明顯比全書短、可能在趕進度的章節
+python shared/novelist/scripts/prose_lint.py novels/my-story/chapters/drafts/20.md --book novels/my-story/chapters/drafts
+
+# 驗證事實表的引用，並找出和設定不符的用詞
+python shared/novelist/scripts/facts.py novels/my-story
 
 # 執行正文寫入前 Gate
 python shared/novelist/scripts/sdd.py gate novels/my-story --task chapters/tasks/01.md

@@ -20,7 +20,9 @@ Skill or shared reference unless a failed CLI check names one as necessary.
    state, and a focused retrieval query. Include the chapter target length
    for the chosen format (`long`: roughly 4,000-4,700 Chinese characters;
    `short`: roughly 1,000-2,000) and plan enough scenes and beats to fill
-   it with substance, not padding.
+   it with substance, not padding. Cap major clues or reveals at three per
+   chapter; if the outline packs in more, propose splitting the chapter.
+   Plan endings at full length too.
 3. Obtain explicit user approval and record the task approval with
    [sdd.py](../../shared/novelist/scripts/sdd.py).
 4. Run the read-only `sdd.py analyze` command. If it fails, repair the owning

@@ -14,6 +14,11 @@ marker, this file is the complete stage reminder: do not load another Novelist
 Skill or shared reference unless a failed CLI check names one as necessary.
 
 1. Re-run the SDD gate, structural validation, and character continuity check.
+   Run [prose_lint.py](../../shared/novelist/scripts/prose_lint.py) on the
+   draft with `--book <project>/chapters/drafts`; a rushed chapter or a
+   chapter number inside the prose is a gap to fix. Add new facts to
+   `canon/facts.json` with exact quotes, then run
+   [facts.py](../../shared/novelist/scripts/facts.py).
 2. Compare prose against the approved task and retrieved evidence. Check
    character state and knowledge, world rules, timeline, setups, viewpoint,
    tense, required beats, exit state, and newly introduced facts. Verify

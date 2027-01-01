@@ -19,6 +19,8 @@ COMMANDS = (
     "novelist-chapter",
     "novelist-write",
     "novelist-review",
+    "novelist-polish",
+    "novelist-audit",
 )
 
 
@@ -360,6 +362,84 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(stale.returncode, 2)
             self.assertIn("analysis prerequisite is missing approval or stale: canon/world.md", stale.stderr)
             self.assertIn("RAG receipt knowledge corpus is stale", stale.stderr)
+
+    def test_prose_lint_reports_habits_and_protects_screen_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            draft = root / "draft.md"
+            polished = root / "polished.md"
+            draft.write_text(
+                "# 第一章\n\n他沒有說話，也沒有回頭。房間裡沒有聲音。\n\n**明天記得帶傘。**\n", encoding="utf-8"
+            )
+            report = self.run_script("prose_lint.py", str(draft))
+            self.assertEqual(report.returncode, 0, report.stderr)
+            self.assertIn("沒有: 3 次", report.stdout)
+
+            polished.write_text(
+                "# 第一章\n\n他閉著嘴，背對門口。房間裡靜得聽得見水管。\n\n**明天記得帶傘。**\n", encoding="utf-8"
+            )
+            kept = self.run_script("prose_lint.py", str(polished), "--against", str(draft))
+            self.assertEqual(kept.returncode, 0, kept.stdout + kept.stderr)
+
+            polished.write_text(polished.read_text(encoding="utf-8").replace("帶傘", "帶錢"), encoding="utf-8")
+            changed = self.run_script("prose_lint.py", str(polished), "--against", str(draft))
+            self.assertEqual(changed.returncode, 1)
+            self.assertIn("粗體畫面文字遺失或被改", changed.stdout)
+
+            book = root / "drafts"
+            book.mkdir()
+            for number in range(1, 5):
+                (book / f"{number:02d}.md").write_text("字" * 1000, encoding="utf-8")
+            (book / "05.md").write_text("# 第五章\n\n他想起第二章的黑影。", encoding="utf-8")
+            paced = self.run_script("prose_lint.py", str(book / "05.md"), "--book", str(book))
+            self.assertEqual(paced.returncode, 0, paced.stderr)
+            self.assertIn("05.md 只有", paced.stdout)
+            self.assertNotIn("04.md 只有", paced.stdout)
+            self.assertIn("正文提到章節編號（出戲）: 行 3", paced.stdout)
+
+    def test_facts_reject_invented_quotes_and_ci_blocks_unplanned_chapters(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            project = root / "novels/ring"
+            for folder in ("canon", "chapters/drafts", "chapters/tasks"):
+                (project / folder).mkdir(parents=True)
+            (project / "chapters/drafts/01.md").write_text("# 第一章\n\n戒指是她親手打的。", encoding="utf-8")
+            (project / "chapters/drafts/02.md").write_text("# 第二章\n\n戒指是市集買的。", encoding="utf-8")
+            fact = {
+                "id": "ring",
+                "subject": "戒指",
+                "value": "她親手打的",
+                "evidence": [{"chapter": "01", "quote": "戒指是她親手打的"}],
+                "wrong": ["市集買的"],
+            }
+            facts_path = project / "canon/facts.json"
+
+            def save() -> None:
+                facts_path.write_text(json.dumps({"facts": [fact]}, ensure_ascii=False), encoding="utf-8")
+
+            save()
+            conflict = self.run_script("facts.py", str(project))
+            self.assertEqual(conflict.returncode, 1, conflict.stderr)
+            self.assertIn("02.md:3 ring: 「市集買的」和設定不符", conflict.stdout)
+            self.assertNotIn("01.md", conflict.stdout)
+
+            second = "novels/ring/chapters/drafts/02.md"
+            blocked = self.run_script("check_changes.py", "--root", str(root), "--added", second, second)
+            self.assertEqual(blocked.returncode, 1, blocked.stderr)
+            self.assertIn("新章節沒有章節任務", blocked.stdout)
+            self.assertIn("和設定不符", blocked.stdout)
+            first = self.run_script("check_changes.py", "--root", str(root), "novels/ring/chapters/drafts/01.md")
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+
+            fact["allow_chapters"] = ["02"]
+            save()
+            self.assertEqual(self.run_script("facts.py", str(project)).returncode, 0)
+
+            fact["evidence"][0]["quote"] = "戒指是他挑的"
+            save()
+            invented = self.run_script("facts.py", str(project))
+            self.assertEqual(invented.returncode, 1)
+            self.assertIn("找不到引用的原文", invented.stdout)
 
 
 if __name__ == "__main__":
