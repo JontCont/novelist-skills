@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import statistics
 from collections import Counter
 from pathlib import Path
 
@@ -17,6 +18,8 @@ HABITS = {
 }
 SHORT_PARAGRAPH = 12
 SHORT_RATIO = 0.35
+CHAPTER_NUMBER = re.compile(r"第[一二三四五六七八九十百\d]+章")
+RUSHED_RATIO = 0.6
 
 
 def count_hanzi(text: str) -> int:
@@ -48,10 +51,34 @@ def lint(text: str) -> list[str]:
     for opening, hits in openings.most_common(3):
         if hits >= 4 and hits / len(blocks) > 0.1:
             findings.append(f"段落常以「{opening}」開頭: {hits} 段")
+    leaks = [
+        str(n)
+        for n, line in enumerate(text.splitlines(), 1)
+        if not line.startswith("#") and CHAPTER_NUMBER.search(line)
+    ]
+    if leaks:
+        findings.append(f"正文提到章節編號（出戲）: 行 {', '.join(leaks)}")
     wrapped = sum(len(re.findall(r"[^\n]\n(?=[^\n])", block)) for block in blocks)
     if wrapped:
         findings.append(f"段落中間硬換行: {wrapped} 處")
     return findings
+
+
+def rushed_chapters(book: Path) -> list[str]:
+    """Chapters far shorter than the book's typical chapter, a sign of summary."""
+    counts = {
+        path.name: count_hanzi(path.read_text(encoding="utf-8"))
+        for path in sorted(book.glob("*.md"))
+        if re.fullmatch(r"\d+", path.stem)
+    }
+    if len(counts) < 4:
+        return []
+    typical = statistics.quantiles(counts.values(), n=4)[2]
+    return [
+        f"{name} 只有 {count} 字，明顯短於本書常見的 {typical:.0f} 字，可能在趕進度"
+        for name, count in counts.items()
+        if count < typical * RUSHED_RATIO
+    ]
 
 
 def compare(polished: str, draft: str) -> tuple[list[str], list[str]]:
@@ -76,14 +103,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Point out prose habits in one Chinese chapter")
     parser.add_argument("chapter", type=Path)
     parser.add_argument("--against", type=Path, help="original draft to compare with")
+    parser.add_argument("--book", type=Path, help="drafts folder; also report rushed chapters")
     args = parser.parse_args()
     try:
         text = args.chapter.read_text(encoding="utf-8")
         draft = args.against.read_text(encoding="utf-8") if args.against else None
+        rushed = rushed_chapters(args.book) if args.book else []
     except (OSError, UnicodeDecodeError) as error:
         parser.error(str(error))
 
     for finding in lint(text):
+        print(f"LOOK: {finding}")
+    for finding in rushed:
         print(f"LOOK: {finding}")
     if draft is None:
         return 0

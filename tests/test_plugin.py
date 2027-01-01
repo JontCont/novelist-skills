@@ -385,6 +385,17 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(changed.returncode, 1)
             self.assertIn("粗體畫面文字遺失或被改", changed.stdout)
 
+            book = root / "drafts"
+            book.mkdir()
+            for number in range(1, 5):
+                (book / f"{number:02d}.md").write_text("字" * 1000, encoding="utf-8")
+            (book / "05.md").write_text("# 第五章\n\n他想起第二章的黑影。", encoding="utf-8")
+            paced = self.run_script("prose_lint.py", str(book / "05.md"), "--book", str(book))
+            self.assertEqual(paced.returncode, 0, paced.stderr)
+            self.assertIn("05.md 只有", paced.stdout)
+            self.assertNotIn("04.md 只有", paced.stdout)
+            self.assertIn("正文提到章節編號（出戲）: 行 3", paced.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

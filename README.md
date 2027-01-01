@@ -272,6 +272,9 @@ python shared/novelist/scripts/validate_project.py novels/my-story
 # 檢查重複句型；加上 --against 可比對潤稿前後
 python shared/novelist/scripts/prose_lint.py novels/my-story/chapters/drafts/01.md
 
+# 找出明顯比全書短、可能在趕進度的章節
+python shared/novelist/scripts/prose_lint.py novels/my-story/chapters/drafts/20.md --book novels/my-story/chapters/drafts
+
 # 執行正文寫入前 Gate
 python shared/novelist/scripts/sdd.py gate novels/my-story --task chapters/tasks/01.md
 
